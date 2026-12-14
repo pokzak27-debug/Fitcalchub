@@ -1,18 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <!-- Performance hints (mobile/LCP) -->
-  <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
-  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
-  <link rel="preconnect" href="https://www.google-analytics.com" crossorigin>
-  <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-KGV9C5C3');</script>
-  <!-- End Google Tag Manager -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BMI Calculator | Body Mass Index Checker | FitCalculatorHub</title>
@@ -25,14 +13,13 @@
   <meta property="og:url" content="https://fitcalculatorhub.com/bmi-calculator.html">
   <link rel="manifest" href="manifest.json">
   <meta name="twitter:card" content="summary_large_image">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7502486843743422" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+  <script src="js/site.js" defer></script>
+  <noscript><style>@media (max-width: 840px) { .site-header .menu-toggle { display: none; } .site-header .main-nav { display: block; } }</style></noscript>
 </head>
-<body class="page page--calculator page--bmi">
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KGV9C5C3"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
+<body class="page page--calculator page--bmi" data-tag-manager="GTM-KGV9C5C3" data-ads-client="ca-pub-7502486843743422">
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header" role="banner">
     <div class="container site-header__inner">
       <a class="site-logo" href="index.html" aria-label="FitCalculatorHub home">FitCalculatorHub</a>
@@ -50,7 +37,7 @@
     </div>
   </header>
 
-  <main class="main-content" id="main-content">
+  <main class="main-content" id="main-content" tabindex="-1">
     <section class="page-hero" aria-labelledby="bmi-page-title">
       <div class="container">
         <h1 id="bmi-page-title">BMI Calculator</h1>
@@ -62,7 +49,7 @@
       <div class="container">
         <article class="calculator-box">
           <h2 id="bmi-calculator-title">Calculate Your BMI</h2>
-          <p id="bmi-form-help" class="section-intro">Enter your measurements carefully. Metric mode is fully supported now; imperial mode will be added soon.</p>
+          <p id="bmi-form-help" class="section-intro">Enter your measurements carefully. Choose metric or imperial units before entering your measurements.</p>
 
           <form id="bmi-form" class="calculator-form" aria-describedby="bmi-form-help bmi-disclaimer" novalidate>
             <fieldset>
@@ -78,12 +65,12 @@
                 <div>
                   <label for="bmi-height">Height</label>
                   <input id="bmi-height" name="bmi-height" type="number" min="80" max="272" step="0.1" placeholder="Example: 175" inputmode="decimal" required aria-describedby="bmi-height-help">
-                  <p id="bmi-height-help" class="u-text-muted">Metric mode: enter height in centimeters.</p>
+                  <p id="bmi-height-help" class="u-text-muted">Enter centimeters or inches according to the unit selected above.</p>
                 </div>
                 <div>
                   <label for="bmi-weight">Weight</label>
                   <input id="bmi-weight" name="bmi-weight" type="number" min="20" max="500" step="0.1" placeholder="Example: 70" inputmode="decimal" required aria-describedby="bmi-weight-help">
-                  <p id="bmi-weight-help" class="u-text-muted">Metric mode: enter weight in kilograms.</p>
+                  <p id="bmi-weight-help" class="u-text-muted">Enter kilograms or pounds according to the unit selected above.</p>
                 </div>
               </div>
             </fieldset>
@@ -250,6 +237,5 @@
     </div>
   </footer>
 
-  <script src="js/main.js"></script>
 </body>
 </html>

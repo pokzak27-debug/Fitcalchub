@@ -1,18 +1,8 @@
 (() => {
   "use strict";
 
-  const SELECTORS = {
-    menuToggle: ".menu-toggle",
-    mainNav: ".main-nav",
-    internalAnchors: 'a[href^="#"]',
-  };
-
   function qs(selector, scope = document) {
     return scope.querySelector(selector);
-  }
-
-  function qsa(selector, scope = document) {
-    return Array.from(scope.querySelectorAll(selector));
   }
 
   function on(element, eventName, handler, options) {
@@ -41,39 +31,43 @@
     if (type === "error") element.classList.add("status-error");
   }
 
-  function toggleMobileNavigation() {
-    const menuToggle = qs(SELECTORS.menuToggle);
-    const mainNav = qs(SELECTORS.mainNav);
+  const CM_PER_INCH = 2.54;
+  const KG_PER_POUND = 0.45359237;
 
-    if (!menuToggle || !mainNav) return;
-
-    on(menuToggle, "click", () => {
-      const isOpen = mainNav.classList.toggle("is-open");
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
-    });
+  function metricValue(field, unit, factor = CM_PER_INCH) {
+    const value = toNumber(field.value);
+    return unit === "imperial" ? value * factor : value;
   }
 
-  function initSmoothAnchorScroll() {
-    const anchors = qsa(SELECTORS.internalAnchors);
-    if (!anchors.length) return;
+  function bindUnits(unitField, fields, resultField, prompt) {
+    if (!unitField) return;
+    const properties = fields.map(([field, factor, imperialExample]) => ({
+      field, factor, imperialExample,
+      min: field.min, max: field.max, step: field.step, placeholder: field.placeholder
+    }));
+    let previousUnit = "metric";
 
-    anchors.forEach((anchor) => {
-      on(anchor, "click", (event) => {
-        const href = anchor.getAttribute("href");
-        if (!href || href === "#") return;
+    function applyUnits() {
+      const unit = unitField.value;
+      const imperial = unit === "imperial";
+      for (const {field, factor, imperialExample, min, max, step, placeholder} of properties) {
+        if (unit !== previousUnit && field.value !== "") {
+          const converted = imperial ? Number(field.value) / factor : Number(field.value) * factor;
+          field.value = String(Number(converted.toFixed(6)));
+        }
+        field.min = imperial ? String(Number(min) / factor) : min;
+        field.max = imperial ? String(Number(max) / factor) : max;
+        field.step = imperial ? "any" : step;
+        field.placeholder = imperial ? "Example: " + imperialExample : placeholder;
+      }
+      previousUnit = unit;
+    }
 
-        const target = qs(href);
-        if (!target) return;
-
-        event.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
+    applyUnits();
+    on(unitField, "change", () => {
+      applyUnits();
+      setOutput(resultField, prompt);
     });
-  }
-
-  function initGlobalInteractions() {
-    toggleMobileNavigation();
-    initSmoothAnchorScroll();
   }
 
   function getBmiCategory(bmiValue) {
@@ -211,13 +205,9 @@
       event.preventDefault();
 
       const selectedUnit = unitField ? unitField.value : "metric";
-      if (selectedUnit !== "metric") {
-        setOutput(resultField, "Imperial mode will be added soon. Please use Metric units (cm, kg).", "error");
-        return;
-      }
 
-      const heightCm = toNumber(heightField.value);
-      const weightKg = toNumber(weightField.value);
+      const heightCm = metricValue(heightField, selectedUnit);
+      const weightKg = metricValue(weightField, selectedUnit, KG_PER_POUND);
       const validationError = validateMetricInputs(heightCm, weightKg);
 
       if (validationError) {
@@ -243,19 +233,8 @@
       setOutputHtml(resultField, resultMarkup, "success");
     });
 
-    on(unitField, "change", () => {
-      const selectedUnit = unitField.value;
-      if (selectedUnit === "imperial") {
-        heightField.placeholder = "Example: 69";
-        weightField.placeholder = "Example: 154";
-        setOutput(resultField, "Imperial mode will be available soon. For now, please switch back to Metric (cm, kg).");
-        return;
-      }
-
-      heightField.placeholder = "Example: 175";
-      weightField.placeholder = "Example: 70";
-      setOutput(resultField, "Your BMI result will appear here after calculation.");
-    });
+    bindUnits(unitField, [[heightField, CM_PER_INCH, 69], [weightField, KG_PER_POUND, 154]],
+      resultField, "Your BMI result will appear here after calculation.");
   }
 
   function initCalorieCalculator() {
@@ -301,8 +280,8 @@
         bmr = calculateBmrMifflinStJeor({ age, sex, weightKg, heightCm });
       } else if (hasBmrField) {
         const bmrInput = toNumber(bmrField.value);
-        if (!Number.isFinite(bmrInput) || bmrInput < 800 || bmrInput > 4000) {
-          setOutput(resultField, "Please enter a valid BMR between 800 and 4000 kcal/day.", "error");
+        if (!Number.isFinite(bmrInput) || bmrInput < Number(bmrField.min) || bmrInput > Number(bmrField.max)) {
+          setOutput(resultField, `Please enter a valid BMR between ${bmrField.min} and ${bmrField.max} kcal/day.`, "error");
           return;
         }
         if (!Number.isFinite(activityFactor) || activityFactor < 1.2 || activityFactor > 1.9) {
@@ -392,13 +371,9 @@
       event.preventDefault();
 
       const selectedUnit = unitField ? unitField.value : "metric";
-      if (selectedUnit !== "metric") {
-        setOutput(resultField, "Imperial mode will be added soon. Please use Metric units (cm).", "error");
-        return;
-      }
 
       const sex = sexField.value;
-      const heightCm = toNumber(heightField.value);
+      const heightCm = metricValue(heightField, selectedUnit);
 
       const validationError = validateIdealWeightInputs({
         sex,
@@ -416,22 +391,17 @@
         return;
       }
 
+      const imperial = selectedUnit === "imperial";
+      const displayWeight = imperial ? idealWeightKg / KG_PER_POUND : idealWeightKg;
       const resultMarkup = `
-        <strong>Estimated ideal weight: ${idealWeightKg.toFixed(1)} kg</strong><br>
+        <strong>Estimated ideal weight: ${displayWeight.toFixed(1)} ${imperial ? "lb" : "kg"}</strong><br>
         <span>Based on the Devine formula (general reference estimate).</span>
       `;
       setOutputHtml(resultField, resultMarkup, "success");
     });
 
-    on(unitField, "change", () => {
-      if (unitField.value === "imperial") {
-        heightField.placeholder = "Example: 69";
-        setOutput(resultField, "Imperial mode will be available soon. For now, please switch back to Metric (cm).");
-        return;
-      }
-      heightField.placeholder = "Example: 175";
-      setOutput(resultField, "Your ideal weight estimate will appear here after calculation.");
-    });
+    bindUnits(unitField, [[heightField, CM_PER_INCH, 69]],
+      resultField, "Your ideal weight estimate will appear here after calculation.");
   }
 
   function initBodyFatCalculator() {
@@ -450,16 +420,12 @@
       event.preventDefault();
 
       const selectedUnit = unitField ? unitField.value : "metric";
-      if (selectedUnit !== "metric") {
-        setOutput(resultField, "Imperial mode will be added soon. Please use Metric units (cm).", "error");
-        return;
-      }
 
       const sex = sexField.value;
-      const heightCm = toNumber(heightField.value);
-      const neckCm = toNumber(neckField.value);
-      const waistCm = toNumber(waistField.value);
-      const hipCm = toNumber(hipField.value);
+      const heightCm = metricValue(heightField, selectedUnit);
+      const neckCm = metricValue(neckField, selectedUnit);
+      const waistCm = metricValue(waistField, selectedUnit);
+      const hipCm = metricValue(hipField, selectedUnit);
 
       const validationError = validateBodyFatInputs({
         sex,
@@ -494,21 +460,8 @@
       setOutputHtml(resultField, resultMarkup, "success");
     });
 
-    on(unitField, "change", () => {
-      if (unitField.value === "imperial") {
-        heightField.placeholder = "Example: 69";
-        neckField.placeholder = "Example: 15";
-        waistField.placeholder = "Example: 33";
-        hipField.placeholder = "Example: 38";
-        setOutput(resultField, "Imperial mode will be available soon. For now, please switch back to Metric (cm).");
-        return;
-      }
-      heightField.placeholder = "Example: 175";
-      neckField.placeholder = "Example: 38";
-      waistField.placeholder = "Example: 84";
-      hipField.placeholder = "Example: 98";
-      setOutput(resultField, "Your body fat estimate will appear here after calculation.");
-    });
+    bindUnits(unitField, [[heightField, CM_PER_INCH, 69], [neckField, CM_PER_INCH, 15], [waistField, CM_PER_INCH, 33], [hipField, CM_PER_INCH, 38]],
+      resultField, "Your body fat estimate will appear here after calculation.");
   }
 
   function initContactForm() {
@@ -542,7 +495,6 @@
   }
 
   function init() {
-    initGlobalInteractions();
     initBmiCalculator();
     initCalorieCalculator();
     initBmrCalculator();
@@ -550,12 +502,6 @@
     initBodyFatCalculator();
     initContactForm();
 
-    /*
-      Future BMAD calculator modules:
-      - import/init calculator-specific scripts per page
-      - keep formulas and validation isolated from global UI behavior
-      - example: initBmiCalculator(), initBmrCalculator(), etc.
-    */
   }
 
   if (document.readyState === "loading") {

@@ -1,18 +1,8 @@
 (() => {
   "use strict";
 
-  const SELECTORS = {
-    menuToggle: ".menu-toggle",
-    mainNav: ".main-nav",
-    internalAnchors: 'a[href^="#"]',
-  };
-
   function qs(selector, scope = document) {
     return scope.querySelector(selector);
-  }
-
-  function qsa(selector, scope = document) {
-    return Array.from(scope.querySelectorAll(selector));
   }
 
   function on(element, eventName, handler, options) {
@@ -39,41 +29,6 @@
     element.classList.remove("status-ok", "status-error");
     if (type === "success") element.classList.add("status-ok");
     if (type === "error") element.classList.add("status-error");
-  }
-
-  function toggleMobileNavigation() {
-    const menuToggle = qs(SELECTORS.menuToggle);
-    const mainNav = qs(SELECTORS.mainNav);
-
-    if (!menuToggle || !mainNav) return;
-
-    on(menuToggle, "click", () => {
-      const isOpen = mainNav.classList.toggle("is-open");
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
-    });
-  }
-
-  function initSmoothAnchorScroll() {
-    const anchors = qsa(SELECTORS.internalAnchors);
-    if (!anchors.length) return;
-
-    anchors.forEach((anchor) => {
-      on(anchor, "click", (event) => {
-        const href = anchor.getAttribute("href");
-        if (!href || href === "#") return;
-
-        const target = qs(href);
-        if (!target) return;
-
-        event.preventDefault();
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    });
-  }
-
-  function initGlobalInteractions() {
-    toggleMobileNavigation();
-    initSmoothAnchorScroll();
   }
 
   const CM_PER_INCH = 2.54;
@@ -540,7 +495,6 @@
   }
 
   function init() {
-    initGlobalInteractions();
     initBmiCalculator();
     initCalorieCalculator();
     initBmrCalculator();
@@ -548,12 +502,6 @@
     initBodyFatCalculator();
     initContactForm();
 
-    /*
-      Future BMAD calculator modules:
-      - import/init calculator-specific scripts per page
-      - keep formulas and validation isolated from global UI behavior
-      - example: initBmiCalculator(), initBmrCalculator(), etc.
-    */
   }
 
   if (document.readyState === "loading") {
